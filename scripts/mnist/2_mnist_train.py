@@ -31,7 +31,7 @@ criterion = nn.CrossEntropyLoss()
 optimizer = optim.Adam(model.parameters(), lr=0.001)
 
 # Loading and preprocessing the dataset
-DATA_PATH = "data/mnist/train_data.pt"
+DATA_PATH = "data/processed/mnist/train_data.pt"
 train_images, train_labels = torch.load(DATA_PATH)
 
 # Convert dataset to tensors and move them to GPU
