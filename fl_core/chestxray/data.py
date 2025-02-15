@@ -2,11 +2,11 @@ from tqdm import tqdm
 import torch
 
 
-def save_as_tensor(dataset, n_samples, file_path):
+def save_as_tensor(dataset, file_path, n_samples=-1):
     """Save a torchxrayvision datset object as a tensor."""
     images = []
     labels = []
-    n = min(n_samples, len(dataset))  # Prevent list index out of range
+    n = len(dataset) if n_samples == -1 or n_samples > len(dataset) else n_samples
 
     for i in tqdm(range(n)):
         sample = dataset[i]
