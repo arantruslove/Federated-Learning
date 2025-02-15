@@ -4,6 +4,7 @@ __pycache__/
 env_site/
 data/
 logs/
+models/
 
 *.sif
 *.egg-info/
