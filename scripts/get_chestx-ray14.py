@@ -1,5 +1,5 @@
 import torchxrayvision as xrv
-from fl_utilities.chestxray.data import save_as_tensor
+from fl_core.chestxray.data import save_as_tensor
 
 IMG_PATH = "data/NIH/images-224/images-224"
 dataset = xrv.datasets.NIH_Dataset(

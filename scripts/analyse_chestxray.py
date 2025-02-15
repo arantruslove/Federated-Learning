@@ -1,7 +1,7 @@
 import torch
 import torchxrayvision as xrv
-from fl_utilities.chestxray.data import fmt_model_outputs
-from fl_utilities.chestxray.metrics import compute_aurocs
+from fl_core.chestxray.data import fmt_model_outputs
+from fl_core.chestxray.metrics import compute_aurocs
 
 DATA_LABELS = [
     "Atelectasis",
