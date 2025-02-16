@@ -1,9 +1,11 @@
 #!/bin/bash
 #SBATCH --job-name=2_mnist_train
+#SBATCH -A MPHIL-DIS-SL2-GPU
 #SBATCH --nodes=1
-#SBATCH --cpus-per-task=1
-#SBATCH --mem=128G
-#SBATCH --time=00:30:00
+#SBATCH --gres=gpu:1
+#SBATCH -p ampere
+#SBATCH --mem=16G
+#SBATCH --time=00:10:00
 #SBATCH --output=scripts/mnist/logs/2_mnist_train.out
 #SBATCH --error=scripts/mnist/logs/2_mnist_train.err
 
