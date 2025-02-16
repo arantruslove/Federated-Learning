@@ -31,12 +31,16 @@ criterion = nn.CrossEntropyLoss()
 optimizer = optim.Adam(model.parameters(), lr=0.001)
 
 # Loading and preprocessing the dataset
-DATA_PATH = "data/processed/mnist/train_data.pt"
-train_images, train_labels = torch.load(DATA_PATH)
+train_images, train_labels = torch.load("data/processed/mnist/train_data.pt")
+test_images, test_labels = torch.load("data/processed/mnist/test_data.pt")
 
 # Convert dataset to tensors and move them to GPU
 train_images = torch.tensor(train_images, dtype=torch.float32).to(device)
 train_labels = torch.tensor(train_labels, dtype=torch.long).to(device)
+test_images = torch.tensor(test_images, dtype=torch.float32).to(device)
+test_labels = torch.tensor(test_labels, dtype=torch.long).to(device)
+print(train_images.shape)
+print(train_labels.shape)
 
 dataset = TensorDataset(train_images, train_labels)
 train_loader = DataLoader(dataset, batch_size=256, shuffle=True)
@@ -59,12 +63,12 @@ for epoch in range(num_epochs):
 
         running_loss += loss.item()
 
-        # Compute accuracy
-        _, predicted = torch.max(outputs, 1)
-        correct += (predicted == labels).sum().item()
-        total += labels.size(0)
-
+    # Compute test accuracy
+    test_outputs = model(test_images)
+    _, predicted = torch.max(test_outputs, 1)
+    correct += (predicted == test_labels).sum().item()
+    total += test_labels.size(0)
     accuracy = 100 * correct / total
     print(
-        f"Epoch {epoch+1}/{num_epochs}, Loss: {running_loss/len(train_loader):.4f}, Accuracy: {accuracy:.2f}%"
+        f"Epoch {epoch+1}/{num_epochs}, Loss: {running_loss/len(train_loader):.4f}, Test Accuracy: {accuracy:.2f}%"
     )
