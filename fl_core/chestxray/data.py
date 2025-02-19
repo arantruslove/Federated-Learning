@@ -41,14 +41,22 @@ def preprocess_dataset(dataset, n_train, n_validate, out_dir):
     Saves the torchxrayvision dataset object as three tensors for training, validation,
     and testing. n_train, and n_validate specify the number of samples in thje
     """
-    train_indices = (1, 1 + n_train)
-    validate_indices = (1 + n_train, 1 + n_train + n_validate)
-    test_indices = (1 + n_train + n_validate, len(dataset) + 1)
+    # Determing the patient id bounds
+    ptnt_train_indices = (1, 1 + n_train)
+    ptnt_validate_indices = (1 + n_train, 1 + n_train + n_validate)
+    ptnt_test_indices = (1 + n_train + n_validate, len(dataset) + 1)
 
+    # Converting patiend id to raw sample indices
+    train_indices = patient_id_to_indices(dataset, *ptnt_train_indices)
+    validate_indices = patient_id_to_indices(dataset, *ptnt_validate_indices)
+    test_indices = patient_id_to_indices(dataset, *ptnt_test_indices)
+
+    # Setting output file paths
     train_path = f"{out_dir}/train.pt"
     validate_path = f"{out_dir}/validate.pt"
     test_path = f"{out_dir}/test.pt"
 
+    # Performing the preprocessing
     print("Train dataset:")
     save_as_tensor(dataset, *train_indices, train_path)
 

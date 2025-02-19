@@ -1,9 +1,12 @@
 import torchxrayvision as xrv
-from fl_core.chestxray.data import save_as_tensor
+from fl_core.chestxray.data import preprocess_dataset
 
 IMG_PATH = "data/raw/chestxray/images-224/images-224"
 dataset = xrv.datasets.NIH_Dataset(
     imgpath=IMG_PATH, views=["PA", "AP"], unique_patients=False
 )
 
-save_as_tensor(dataset, "data/processed/chestxray/data_10000.pt", n_samples=10000)
+N_TRAIN = 22300
+N_VALIDATE = 4600
+OUT_DIR = "data/processed/chestxray"
+preprocess_dataset(dataset, N_TRAIN, N_VALIDATE, OUT_DIR)
