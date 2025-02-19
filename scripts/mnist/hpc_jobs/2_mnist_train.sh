@@ -10,7 +10,7 @@
 #SBATCH --error=scripts/mnist/logs/2_mnist_train.err
 
 # Activate the virtual environment
-source env_site/bin/activate
+source venv/env_gpu/bin/activate
 
 # Run the federated learning training script
 python scripts/mnist/2_mnist_train.py

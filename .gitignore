@@ -5,6 +5,7 @@ env_site/
 data/
 logs/
 models/
+venv/
 
 *.sif
 *.egg-info/

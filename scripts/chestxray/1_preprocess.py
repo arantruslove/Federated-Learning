@@ -6,4 +6,4 @@ dataset = xrv.datasets.NIH_Dataset(
     imgpath=IMG_PATH, views=["PA", "AP"], unique_patients=False
 )
 
-save_as_tensor(dataset, "data/processed/chestxray/data.pt")
+save_as_tensor(dataset, "data/processed/chestxray/data_10000.pt", n_samples=10000)
