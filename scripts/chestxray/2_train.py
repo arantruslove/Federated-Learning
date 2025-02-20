@@ -27,11 +27,8 @@ criterion = nn.BCEWithLogitsLoss()
 optimizer = optim.Adam(model.parameters(), lr=0.001)
 
 # Loading and preprocessing the dataset
-images, labels = torch.load("data/processed/chestxray/data_all.pt")
-train_images = images[:98000]
-train_labels = labels[:98000]
-test_images = images[len(images)-5000:]
-test_labels = labels[len(images)-5000:]
+train_images, train_labels = torch.load("data/processed/chestxray/train.pt")
+test_images, test_labels = torch.load("data/processed/chestxray/validate.pt")
 
 # Convert dataset to tensors and move them to GPU
 train_images = torch.tensor(train_images, dtype=torch.float32).to(device)
@@ -49,6 +46,7 @@ test_loader = DataLoader(test_dataset, batch_size=256, shuffle=False)
 # Training the model
 num_epochs = 30
 for epoch in range(num_epochs):
+    model.train()
     running_loss = 0.0
 
     for images, labels in train_loader:
@@ -61,12 +59,26 @@ for epoch in range(num_epochs):
         optimizer.step()  # Update weights
 
         running_loss += loss.item()
-    
+
     # Calculating Test AUROC
+    model.eval()
+    all_outputs = []
+    all_labels = []
     with torch.no_grad():
-        test_outputs = model(test_images)
-        test_outputs = test_outputs.to("cpu")
-        auc_scores = compute_aurocs(test_labels, test_outputs)
+        for images, labels in test_loader:
+            images = images.to(device)  # Move batch to GPU if available
+
+            outputs = model(images)
+            outputs = outputs.to("cpu")  # Move outputs back to CPU for AUROC calculation
+            
+            all_outputs.append(outputs)
+            all_labels.append(labels)
+
+    # Calculating AUROC scores
+    all_outputs = torch.cat(all_outputs, dim=0)
+    all_labels = torch.cat(all_labels, dim=0)
+    auc_scores = compute_aurocs(all_labels, all_outputs)
+
     print(
         f"Epoch {epoch+1}/{num_epochs}, Loss: {running_loss/len(train_loader):.4f} Test AUROC: {auc_scores}"
     )
