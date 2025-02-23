@@ -2,13 +2,13 @@ import torch
 import torch.nn as nn
 from torch.utils.data import TensorDataset, DataLoader
 
-from fl_core.mnist.ml import Net, train
+from fl_core.mnist.ml import MLP, train
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print(f"Using device: {device}")
 
 # Move model to the GPU
-model = Net().to(device)
+model = MLP().to(device)
 
 # Loading and preprocessing the dataset
 train_images, train_labels = torch.load("data/processed/mnist/train_data.pt")
