@@ -1,12 +1,16 @@
+from copy import deepcopy
 import torch
 import torch.nn as nn
 import torch.optim as optim
+from torch.utils.data import DataLoader
+
+from fl_core.fl import FedClient, weighted_avg
 
 
 class Net(nn.Module):
     """Simple MLP for training on the MNIST dataset."""
 
-    def __init__(self, input_size=784, hidden_size=100, output_size=10):
+    def __init__(self, input_size=784, hidden_size=15, output_size=10):
         super().__init__()
         self.fc1 = nn.Linear(input_size, hidden_size)
         self.relu = nn.ReLU()
@@ -35,3 +39,50 @@ def train(model, train_loader, epochs, device):
             loss = criterion(outputs, labels)  # Compute loss
             loss.backward()  # Backpropagation
             optimizer.step()  # Update weights
+
+
+def fed_train(
+    model, train_fn, train_dsets, val_dset, n_rounds, local_epochs, local_batch_size=256
+):
+    # Determining weight to assign to each client
+    weights = [len(dset) for dset in train_dsets]
+
+    # Initialising data loaders and unpacking validation dataset
+    train_loaders = [
+        DataLoader(dset, batch_size=local_batch_size, shuffle=True)
+        for dset in train_dsets
+    ]
+    val_images, val_labels = zip(*val_dset)
+    val_images = torch.stack(val_images)
+    val_labels = torch.stack(val_labels)
+
+    # Initialising clients
+    clients = [FedClient(model, loader, train_fn) for loader in train_loaders]
+
+    # Device (GPU or CPU)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    global_state = deepcopy(model.state_dict())
+    for epoch in range(n_rounds):
+        # Training on each client
+        state_dicts = []
+        for client in clients:
+            local_state = client.fit(global_state, local_epochs)
+            state_dicts.append(local_state)
+
+        # Updating global model parameters and model
+        global_state = weighted_avg(state_dicts, weights)
+        model.load_state_dict(global_state)
+
+        # Calculate validation loss
+        correct = total = 0
+        with torch.no_grad():
+            model.eval()
+            val_images.to(device)
+            val_outputs = model(val_images)
+            _, predicted = torch.max(val_outputs, 1)
+            correct += (predicted == val_labels).sum().item()
+            total += val_labels.size(0)
+            accuracy = 100 * correct / total
+
+        print(f"Round {epoch + 1} val. accuracy: {accuracy:.1f}%")
