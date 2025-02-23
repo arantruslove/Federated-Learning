@@ -1,3 +1,4 @@
+import random
 from copy import deepcopy
 import torch
 import torch.nn as nn
@@ -42,10 +43,15 @@ def train(model, train_loader, epochs, device):
 
 
 def fed_train(
-    model, train_fn, train_dsets, val_dset, n_rounds, local_epochs, local_batch_size=256
+    model,
+    train_fn,
+    train_dsets,
+    val_dset,
+    n_rounds,
+    local_epochs,
+    client_frac,
+    local_batch_size=256,
 ):
-    # Determining weight to assign to each client
-    weights = [len(dset) for dset in train_dsets]
 
     # Initialising data loaders and unpacking validation dataset
     train_loaders = [
@@ -64,13 +70,15 @@ def fed_train(
 
     global_state = deepcopy(model.state_dict())
     for epoch in range(n_rounds):
+        client_subset = random.sample(clients, int(len(clients) * client_frac))
         # Training on each client
         state_dicts = []
-        for client in clients:
+        for client in client_subset:
             local_state = client.fit(global_state, local_epochs)
             state_dicts.append(local_state)
 
         # Updating global model parameters and model
+        weights = [len(client.train_loader.dataset) for client in client_subset]
         global_state = weighted_avg(state_dicts, weights)
         model.load_state_dict(global_state)
 
