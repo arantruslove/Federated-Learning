@@ -1,7 +1,7 @@
 import torchxrayvision as xrv
 from fl_core.chestxray.data import preprocess_dataset
 
-IMG_PATH = "data/raw/chestxray/images-224/images-224"
+IMG_PATH = "data/raw/chestxray/images-224"
 dataset = xrv.datasets.NIH_Dataset(
     imgpath=IMG_PATH, views=["PA", "AP"], unique_patients=False
 )
