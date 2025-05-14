@@ -1,7 +1,8 @@
 import torch
 from torch.utils.data import TensorDataset, DataLoader
 from fl_core.chestxray.ml import densenet121
-from fl_core.chestxray.metrics import compute_aurocs
+from fl_core.chestxray.metrics import compute_aurocs, fmt_to_dict
+
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -33,6 +34,5 @@ all_outputs = torch.cat(all_outputs, dim=0)
 all_labels = torch.cat(all_labels, dim=0)
 
 auc_scores = compute_aurocs(all_labels, all_outputs)
-formatted_auc_scores = [format(score, ".2f") for score in auc_scores.tolist()]
 
-print(formatted_auc_scores)
+print(fmt_to_dict(auc_scores))
