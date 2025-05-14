@@ -14,3 +14,31 @@ def compute_aurocs(true_labels, predicted_labels):
         auc_scores.append(score)
 
     return torch.tensor(auc_scores)
+
+def fmt_to_dict(array):
+    """
+    Format the array to a dictionary with the associated keys:
+
+    [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Edema",
+    "Effusion",
+    "Emphysema",
+    "Fibrosis",
+    "Hernia",
+    "Infiltration",
+    "Mass",
+    "Nodule",
+    "Pleural_Thickening",
+    "Pneumonia",
+    "Pneumothorax",
+    ]
+
+    """
+    KEYS = ["Atelectasis", "Cardiomegaly", "Consolidatioin", "Edema", "Effusion",
+            "Emphysema", "Fibrosis", "Hernia", "Infiltration", "Mass", "Nodule",
+            "Pleural_Thickening", "Pneumonia", "Pneumothorax"]
+    dictionary = {key: format(value, ".2f") for key, value in zip(KEYS, array)}
+    return dictionary
