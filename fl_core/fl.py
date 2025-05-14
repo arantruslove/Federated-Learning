@@ -2,6 +2,22 @@ from copy import deepcopy
 import torch
 
 
+class FedClient:
+    """Federated learning client."""
+
+    def __init__(self, model, train_loader, train_fn):
+        self.model = deepcopy(model)
+        self.train_loader = train_loader
+        self.train_fn = train_fn
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.model.to(self.device)
+
+    def fit(self, state_dict, epochs):
+        self.model.load_state_dict(deepcopy(state_dict))
+        self.train_fn(self.model, self.train_loader, epochs, self.device)
+        return deepcopy(self.model.state_dict())
+
+
 def set_params(state_dict, val):
     """Return a copy of the input state_dict but with"""
     state_dict_zero = deepcopy(state_dict)
@@ -33,19 +49,3 @@ def weighted_avg(state_dicts, weights):
             state_dict_avg[key].add_(weight * state_dict[key])
 
     return state_dict_avg
-
-
-class FedClient:
-    """Federated learning client."""
-
-    def __init__(self, model, train_loader, train_fn):
-        self.model = deepcopy(model)
-        self.train_loader = train_loader
-        self.train_fn = train_fn
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        self.model.to(self.device)
-
-    def fit(self, state_dict, epochs):
-        self.model.load_state_dict(deepcopy(state_dict))
-        self.train_fn(self.model, self.train_loader, epochs, self.device)
-        return deepcopy(self.model.state_dict())
