@@ -5,16 +5,24 @@ import torch
 class FedClient:
     """Federated learning client."""
 
-    def __init__(self, model, train_loader, train_fn):
+    def __init__(self, model, train_loader, train_fn, mu):
         self.model = deepcopy(model)
         self.train_loader = train_loader
         self.train_fn = train_fn
+        self.mu = mu
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.model.to(self.device)
 
     def fit(self, state_dict, epochs):
         self.model.load_state_dict(deepcopy(state_dict))
-        self.train_fn(self.model, self.train_loader, epochs, self.device)
+        self.train_fn(
+            self.model,
+            self.train_loader,
+            deepcopy(state_dict),  # Global state
+            self.mu,
+            epochs,
+            self.device,
+        )
         return deepcopy(self.model.state_dict())
 
 
@@ -49,3 +57,11 @@ def weighted_avg(state_dicts, weights):
             state_dict_avg[key].add_(weight * state_dict[key])
 
     return state_dict_avg
+
+
+def compute_proximal_term(model, global_state, mu):
+    prox = 0.0
+    for name, param in model.named_parameters():
+        global_param = global_state[name].to(param.device)
+        prox += ((param - global_param) ** 2).sum()
+    return (mu / 2) * prox

@@ -5,11 +5,13 @@ import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import DataLoader
 
-from fl_core.fl import FedClient, weighted_avg
+from fl_core.fl import FedClient, compute_proximal_term, weighted_avg
 
 
-def train(model, train_loader, epochs, device):
-    """Train a model with Binary Cross-Entropy loss and Adam optimiser."""
+def train_prox(model, train_loader, global_state, mu, epochs, device):
+    """
+    Local FedProx train function with Cross-Entropy loss and SGD optimiser.
+    """
     model.train()
     criterion = nn.CrossEntropyLoss()
     optimizer = optim.SGD(model.parameters(), lr=0.001)
@@ -20,16 +22,18 @@ def train(model, train_loader, epochs, device):
 
             optimizer.zero_grad()
             outputs = model(images)  # Forward pass
-            loss = criterion(outputs, labels)  # Compute loss
+
+            prox_term = compute_proximal_term(model, global_state, mu)
+            loss = criterion(outputs, labels) + prox_term  # Compute loss
             loss.backward()  # Backpropagation
             optimizer.step()  # Update weights
 
 
-def fed_train(
+def fed_prox(
     model,
-    train_fn,
     train_dsets,
     val_dset,
+    mu,
     n_rounds,
     local_epochs,
     client_frac,
@@ -46,7 +50,7 @@ def fed_train(
     val_labels = torch.stack(val_labels)
 
     # Initialising clients
-    clients = [FedClient(model, loader, train_fn) for loader in train_loaders]
+    clients = [FedClient(model, loader, train_prox, mu) for loader in train_loaders]
 
     # Device (GPU or CPU)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
