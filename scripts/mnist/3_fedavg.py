@@ -2,7 +2,8 @@
 
 import torch
 from torch.utils.data import TensorDataset, random_split
-from fl_core.mnist.ml import MLP, train, fed_train
+from fl_core.mnist.ml import MLP, train
+from fl_core.fl import fed_train
 
 model = MLP()
 
