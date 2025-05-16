@@ -37,7 +37,7 @@ def fed_prox(
     n_rounds,
     local_epochs,
     client_frac,
-    local_batch_size=256,
+    local_batch_size,
 ):
 
     # Initialising data loaders and unpacking validation dataset
@@ -81,3 +81,20 @@ def fed_prox(
             accuracy = 100 * correct / total
 
         print(f"Round {epoch + 1} val. accuracy: {accuracy:.1f}%")
+
+
+def fed_avg(
+    model, train_dsets, val_dset, n_rounds, local_epochs, client_frac, local_batch_size
+):
+    """Train with FedAvg which is a special case of FedProx with mu = 0."""
+    MU = 0
+    return fed_prox(
+        model,
+        train_dsets,
+        val_dset,
+        MU,
+        n_rounds,
+        local_epochs,
+        client_frac,
+        local_batch_size,
+    )
