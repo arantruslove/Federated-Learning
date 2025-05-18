@@ -75,7 +75,7 @@ def fed_prox(
         correct = total = 0
         with torch.no_grad():
             model.eval()
-            val_images.to(device)
+            val_images, val_labels = val_images.to(device), val_labels.to(device)
             val_outputs = model(val_images)
             _, predicted = torch.max(val_outputs, 1)
             correct += (predicted == val_labels).sum().item()
