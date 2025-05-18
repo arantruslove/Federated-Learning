@@ -37,7 +37,7 @@ def densenet121():
     return model
 
 
-class MLP(nn.Module):
+class FedAvgMLP(nn.Module):
     """Simple MLP for training on the MNIST dataset (FedAvg paper)."""
 
     def __init__(self, input_size=784, hidden_size=200, output_size=10):
@@ -56,7 +56,9 @@ class MLP(nn.Module):
         return x
 
 
-class CNN(nn.Module):
+class FedAvgCNN(nn.Module):
+    """Simple CNN for training on MNIST dataset (FedAvg paper)."""
+
     def __init__(self):
         super().__init__()
         self.conv1 = nn.Conv2d(
@@ -80,3 +82,29 @@ class CNN(nn.Module):
         tensor = F.relu(self.fc1(tensor))
         tensor = self.fc2(tensor)
         return tensor
+
+
+class FedBenchCNN(nn.Module):
+    """"""
+
+    def __init__(self):
+        super(FedBenchCNN, self).__init__()
+        self.conv1 = nn.Conv2d(1, 6, 5)
+        self.pool = nn.MaxPool2d(2, 2)
+        self.conv2 = nn.Conv2d(6, 16, 5)
+
+        # for now, we hard coded this network
+        # i.e. we fix the number of hidden layers i.e. 2 layers
+        self.fc1 = nn.Linear(16 * 4 * 4, 120)
+        self.fc2 = nn.Linear(120, 84)
+        self.fc3 = nn.Linear(84, 10)
+
+    def forward(self, x):
+        x = self.pool(F.relu(self.conv1(x)))
+        x = self.pool(F.relu(self.conv2(x)))
+        x = x.view(-1, 16 * 4 * 4)
+
+        x = F.relu(self.fc1(x))
+        x = F.relu(self.fc2(x))
+        x = self.fc3(x)
+        return x
