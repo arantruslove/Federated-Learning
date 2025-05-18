@@ -8,13 +8,13 @@ from torch.utils.data import DataLoader
 from fl_core.fl import FedClient, compute_proximal_term, weighted_avg
 
 
-def train_prox(model, train_loader, global_state, mu, epochs, device):
+def train_prox(model, train_loader, global_state, epochs, device, lr, momentum, mu):
     """
     Local FedProx train function with Cross-Entropy loss and SGD optimiser.
     """
     model.train()
     criterion = nn.CrossEntropyLoss()
-    optimizer = optim.SGD(model.parameters(), lr=0.001)
+    optimizer = optim.SGD(model.parameters(), lr=lr, momentum=momentum)
 
     for _ in range(epochs):
         for images, labels in train_loader:
@@ -33,11 +33,13 @@ def fed_prox(
     model,
     train_dsets,
     val_dset,
-    mu,
     n_rounds,
     local_epochs,
     client_frac,
     local_batch_size,
+    lr=0.001,
+    momentum=0,
+    mu=1,
 ):
 
     # Initialising data loaders and unpacking validation dataset
@@ -50,7 +52,7 @@ def fed_prox(
     val_labels = torch.stack(val_labels)
 
     # Initialising clients
-    clients = [FedClient(model, loader, train_prox, mu) for loader in train_loaders]
+    clients = [FedClient(model, loader, train_prox) for loader in train_loaders]
 
     # Device (GPU or CPU)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -61,7 +63,7 @@ def fed_prox(
         # Training on each client
         state_dicts = []
         for client in client_subset:
-            local_state = client.fit(global_state, local_epochs)
+            local_state = client.fit(global_state, local_epochs, lr, momentum, mu)
             state_dicts.append(local_state)
 
         # Updating global model parameters and model
@@ -84,7 +86,15 @@ def fed_prox(
 
 
 def fed_avg(
-    model, train_dsets, val_dset, n_rounds, local_epochs, client_frac, local_batch_size
+    model,
+    train_dsets,
+    val_dset,
+    n_rounds,
+    local_epochs,
+    client_frac,
+    local_batch_size,
+    lr=0.001,
+    momentum=0,
 ):
     """Train with FedAvg which is a special case of FedProx with mu = 0."""
     MU = 0
@@ -92,9 +102,11 @@ def fed_avg(
         model,
         train_dsets,
         val_dset,
-        MU,
         n_rounds,
         local_epochs,
         client_frac,
         local_batch_size,
+        lr=lr,
+        momentum=momentum,
+        mu=MU,
     )

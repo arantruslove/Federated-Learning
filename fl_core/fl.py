@@ -5,23 +5,24 @@ import torch
 class FedClient:
     """Federated learning client."""
 
-    def __init__(self, model, train_loader, train_fn, mu):
+    def __init__(self, model, train_loader, train_fn):
         self.model = deepcopy(model)
         self.train_loader = train_loader
         self.train_fn = train_fn
-        self.mu = mu
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.model.to(self.device)
 
-    def fit(self, state_dict, epochs):
+    def fit(self, state_dict, epochs, lr, momentum, mu):
         self.model.load_state_dict(deepcopy(state_dict))
         self.train_fn(
             self.model,
             self.train_loader,
-            deepcopy(state_dict),  # Global state
-            self.mu,
+            deepcopy(state_dict),  # Global state,
             epochs,
             self.device,
+            lr,
+            momentum,
+            mu,
         )
         return deepcopy(self.model.state_dict())
 
