@@ -1,11 +1,11 @@
-"""Implementing FedAvg with no class imbalances."""
+"""Implementing FedAvg with no class imbalances (MLP)."""
 
 import torch
 from torch.utils.data import TensorDataset, random_split
-from fl_core.mnist.ml import MLP, train
-from fl_core.fl import fed_train
+from fl_core.models import FedAvgMLP
+from fl_core.train import fed_avg
 
-model = MLP()
+model = FedAvgMLP()
 
 # Fetching the data
 train_images, train_labels = torch.load("data/processed/mnist/train_data.pt")
@@ -25,15 +25,15 @@ weights = [600] * 100
 train_dsets = random_split(train_dataset, weights)
 
 # Simulated federated learning
-fed_train(
+model = FedAvgMLP()
+fed_avg(
     model,
-    train,
     train_dsets,
     val_dataset,
-    n_rounds=100,
+    n_rounds=90,
     local_epochs=1,
-    client_frac=0.2,
+    client_frac=0.1,
     local_batch_size=10,
 )
 
-torch.save(model, "models/mnist/model_fedavg_balanced.pt")
+torch.save(model, "models/mnist/fedavg_mlp.pt")
