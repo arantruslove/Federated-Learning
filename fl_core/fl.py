@@ -10,7 +10,6 @@ class FedClient:
         self.train_loader = train_loader
         self.train_fn = train_fn
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        self.model.to(self.device)
 
     def fit(self, state_dict, epochs, lr, momentum, mu):
         self.model.load_state_dict(deepcopy(state_dict))

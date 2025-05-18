@@ -29,6 +29,17 @@ def train_prox(model, train_loader, global_state, epochs, device, lr, momentum, 
             optimizer.step()  # Update weights
 
 
+def validate(model, val_images, val_labels):
+    """Validation accuracy."""
+    model.eval()
+    with torch.no_grad():
+        outputs = model(val_images)
+        _, predicted = torch.max(outputs, 1)
+        correct = (predicted == val_labels).sum().item()
+        total = val_labels.size(0)
+    return correct / total
+
+
 def fed_prox(
     model,
     train_dsets,
@@ -41,48 +52,38 @@ def fed_prox(
     momentum=0,
     mu=1,
 ):
+    # Device (GPU or CPU)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    # Initialising data loaders and unpacking validation dataset
+    # Initialise data loaders and unpacking validation dataset
     train_loaders = [
         DataLoader(dset, batch_size=local_batch_size, shuffle=True)
         for dset in train_dsets
     ]
     val_images, val_labels = zip(*val_dset)
-    val_images = torch.stack(val_images)
-    val_labels = torch.stack(val_labels)
+    val_images, val_labels = torch.stack(val_images), torch.stack(val_labels)
+    val_images, val_labels = val_images.to(device), val_labels.to(device)
 
-    # Initialising clients
+    # Initialise clients
     clients = [FedClient(model, loader, train_prox) for loader in train_loaders]
-
-    # Device (GPU or CPU)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     global_state = deepcopy(model.state_dict())
     for epoch in range(n_rounds):
         client_subset = random.sample(clients, int(len(clients) * client_frac))
-        # Training on each client
+        # Train on each client
         state_dicts = []
         for client in client_subset:
             local_state = client.fit(global_state, local_epochs, lr, momentum, mu)
             state_dicts.append(local_state)
 
-        # Updating global model parameters and model
+        # Update global model parameters and model
         weights = [len(client.train_loader.dataset) for client in client_subset]
         global_state = weighted_avg(state_dicts, weights)
         model.load_state_dict(global_state)
 
         # Calculate validation loss
-        correct = total = 0
-        with torch.no_grad():
-            model.eval()
-            val_images, val_labels = val_images.to(device), val_labels.to(device)
-            val_outputs = model(val_images)
-            _, predicted = torch.max(val_outputs, 1)
-            correct += (predicted == val_labels).sum().item()
-            total += val_labels.size(0)
-            accuracy = 100 * correct / total
-
-        print(f"Round {epoch + 1} val. accuracy: {accuracy:.1f}%")
+        accuracy = validate(model, val_images, val_labels)
+        print(f"Round {epoch + 1} val. accuracy: {100*accuracy:.1f}%")
 
 
 def fed_avg(
