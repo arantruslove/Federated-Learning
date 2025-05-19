@@ -33,7 +33,7 @@ for epoch in range(num_epochs):
     correct = total = 0
     with torch.no_grad():
         model.eval()
-        test_images.to(device)
+        test_images, test_labels = test_images.to(device), test_labels.to(device)
         test_outputs = model(test_images)
         loss = criterion(test_outputs, test_labels)
         _, predicted = torch.max(test_outputs, 1)
