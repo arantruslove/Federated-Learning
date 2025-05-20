@@ -26,6 +26,8 @@ train_dsets = random_split(train_dataset, weights)
 
 # Simulated federated learning
 model = FedAvgCNN()
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+model = model.to(device)
 fed_avg(
     model,
     train_dsets,

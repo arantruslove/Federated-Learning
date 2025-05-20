@@ -1,5 +1,5 @@
 import torch
-from torch.utils.data import TensorDataset, Subset, random_split
+from torch.utils.data import TensorDataset, Subset
 from fl_core.models import FedBenchCNN
 from fl_core.train import fed_avg
 
@@ -19,8 +19,6 @@ val_dataset = TensorDataset(val_images, val_labels)
 
 # Split the data so that there is one class per client
 def split_by_class(dataset, n_classes):
-    from torch.utils.data import Subset
-
     indices_per_class = [[] for _ in range(n_classes)]
     for j in range(len(dataset)):
         label = dataset[j][1]
@@ -33,6 +31,8 @@ niid_subsets = split_by_class(train_dataset, N_CLASSES)
 
 # Train the CNN
 model = FedBenchCNN()
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+model = model.to(device)
 fed_avg(
     model,
     niid_subsets,
