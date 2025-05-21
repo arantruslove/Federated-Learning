@@ -28,12 +28,10 @@ class FedClient:
 
 def set_params(state_dict, val):
     """Return a copy of the input state_dict but with"""
-    state_dict_zero = deepcopy(state_dict)
-    for key in state_dict_zero.keys():
-        params = state_dict_zero[key]
-        for i in range(len(params)):
-            params[i] = val
-    return state_dict_zero
+    state_dict_set = deepcopy(state_dict)
+    for key in state_dict_set.keys():
+        state_dict_set[key].fill_(val)
+    return state_dict_set
 
 
 def weighted_avg(state_dicts, weights):
