@@ -5,7 +5,12 @@ import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import DataLoader
 
-from fl_core.fl import FedClient, compute_proximal_term, weighted_avg
+from fl_core.fl import (
+    FedClient,
+    compute_proximal_term,
+    weighted_avg,
+    get_learnable_param_names,
+)
 
 
 def train_prox(model, train_loader, global_state, epochs, device, lr, momentum, mu):
@@ -55,9 +60,12 @@ def fed_prox(
     # Device (GPU or CPU)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+    # Get the learnable parameter names
+    learnable_names = get_learnable_param_names(model)
+
     # Initialise data loaders and unpacking validation dataset
     train_loaders = [
-        DataLoader(dset, batch_size=local_batch_size, shuffle=True)
+        DataLoader(dset, batch_size=local_batch_size, shuffle=True, pin_memory=True)
         for dset in train_dsets
     ]
     val_images, val_labels = zip(*val_dset)
@@ -78,7 +86,7 @@ def fed_prox(
 
         # Update global model parameters and model
         weights = [len(client.train_loader.dataset) for client in client_subset]
-        global_state = weighted_avg(state_dicts, weights)
+        global_state = weighted_avg(state_dicts, learnable_names, weights)
         model.load_state_dict(global_state)
 
         # Calculate validation loss
