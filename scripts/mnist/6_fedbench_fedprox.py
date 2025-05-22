@@ -1,7 +1,7 @@
 import torch
 from torch.utils.data import TensorDataset, Subset, random_split
 from fl_core.models import FedBenchCNN
-from fl_core.train import fed_prox
+from fl_core.fl.train import fed_prox
 
 # Fetching the data
 train_images, train_labels = torch.load("data/processed/mnist/train_data.pt")

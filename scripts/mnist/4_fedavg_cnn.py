@@ -3,7 +3,8 @@
 import torch
 from torch.utils.data import TensorDataset, random_split
 from fl_core.models import FedAvgCNN
-from fl_core.train import fed_avg
+from fl_core.mnist.train import train_prox, validate
+from fl_core.fl.train import fed_avg
 
 model = FedAvgCNN()
 
@@ -30,6 +31,8 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model = model.to(device)
 fed_avg(
     model,
+    train_prox,
+    validate,
     train_dsets,
     val_dataset,
     n_rounds=30,

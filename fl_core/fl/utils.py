@@ -26,6 +26,7 @@ class FedClient:
         return deepcopy(self.model.state_dict())
 
 
+# Federated learning utility functions
 def get_learnable_param_names(model):
     learnable_names = []
     for name, param in model.named_parameters():
