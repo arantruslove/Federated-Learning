@@ -1,52 +1,20 @@
 import random
 from copy import deepcopy
 import torch
-import torch.nn as nn
-import torch.optim as optim
 from torch.utils.data import DataLoader
 
-from fl_core.fl import (
+from fl_core.fl.utils import (
     FedClient,
-    compute_proximal_term,
     weighted_avg,
     get_learnable_param_names,
 )
 
 
-def train_prox(model, train_loader, global_state, epochs, device, lr, momentum, mu):
-    """
-    Local FedProx train function with Cross-Entropy loss and SGD optimiser.
-    """
-    model.train()
-    criterion = nn.CrossEntropyLoss()
-    optimizer = optim.SGD(model.parameters(), lr=lr, momentum=momentum)
-
-    for _ in range(epochs):
-        for images, labels in train_loader:
-            images, labels = images.to(device), labels.to(device)
-
-            optimizer.zero_grad()
-            outputs = model(images)  # Forward pass
-
-            prox_term = compute_proximal_term(model, global_state, mu)
-            loss = criterion(outputs, labels) + prox_term  # Compute loss
-            loss.backward()  # Backpropagation
-            optimizer.step()  # Update weights
-
-
-def validate(model, val_images, val_labels):
-    """Validation accuracy."""
-    model.eval()
-    with torch.no_grad():
-        outputs = model(val_images)
-        _, predicted = torch.max(outputs, 1)
-        correct = (predicted == val_labels).sum().item()
-        total = val_labels.size(0)
-    return correct / total
-
-
+# Federated learning training functions
 def fed_prox(
     model,
+    train_fn,
+    validate_fn,
     train_dsets,
     val_dset,
     n_rounds,
@@ -73,7 +41,7 @@ def fed_prox(
     val_images, val_labels = val_images.to(device), val_labels.to(device)
 
     # Initialise clients
-    clients = [FedClient(model, loader, train_prox) for loader in train_loaders]
+    clients = [FedClient(model, loader, train_fn) for loader in train_loaders]
 
     global_state = deepcopy(model.state_dict())
     for epoch in range(n_rounds):
@@ -89,13 +57,14 @@ def fed_prox(
         global_state = weighted_avg(state_dicts, learnable_names, weights)
         model.load_state_dict(global_state)
 
-        # Calculate validation loss
-        accuracy = validate(model, val_images, val_labels)
-        print(f"Round {epoch + 1} val. accuracy: {100*accuracy:.1f}%")
+        # Calculate and print validation metrics
+        validate_fn(model, epoch, val_images, val_labels)
 
 
 def fed_avg(
     model,
+    train_fn,
+    validate_fn,
     train_dsets,
     val_dset,
     n_rounds,
@@ -109,6 +78,8 @@ def fed_avg(
     MU = 0
     return fed_prox(
         model,
+        train_fn,
+        validate_fn,
         train_dsets,
         val_dset,
         n_rounds,
