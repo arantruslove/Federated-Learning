@@ -10,14 +10,11 @@ from fl_core.chestxray.train import train_prox, validate
 model = densenet121()
 
 # Load and preprocess the dataset
-train_images, train_labels = torch.load("data/processed/chestxray/test.pt")
+train_images, train_labels = torch.load("data/processed/chestxray/train.pt")
 val_images, val_labels = torch.load("data/processed/chestxray/validate.pt")
-train_images, train_labels, val_images, val_labels = (
-    train_images[:200],
-    train_labels[:200],
-    val_images[:200],
-    val_labels[:200],
-)
+
+print(train_images.shape)
+print(val_images.shape)
 
 
 # Convert dataset to tensors and move them to GPU
@@ -52,6 +49,6 @@ fed_avg(
     val_dataset,
     n_rounds=20,
     local_epochs=1,
-    client_frac=0.1,
-    local_batch_size=10,
+    client_frac=1,
+    local_batch_size=256,
 )

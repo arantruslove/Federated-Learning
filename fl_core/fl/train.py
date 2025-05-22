@@ -36,15 +36,12 @@ def fed_prox(
         DataLoader(dset, batch_size=local_batch_size, shuffle=True, pin_memory=True)
         for dset in train_dsets
     ]
-    val_images, val_labels = zip(*val_dset)
-    val_images, val_labels = torch.stack(val_images), torch.stack(val_labels)
-    val_images, val_labels = val_images.to(device), val_labels.to(device)
 
     # Initialise clients
     clients = [FedClient(model, loader, train_fn) for loader in train_loaders]
 
     global_state = deepcopy(model.state_dict())
-    for epoch in range(n_rounds):
+    for round in range(n_rounds):
         client_subset = random.sample(clients, int(len(clients) * client_frac))
         # Train on each client
         state_dicts = []
@@ -58,7 +55,7 @@ def fed_prox(
         model.load_state_dict(global_state)
 
         # Calculate and print validation metrics
-        validate_fn(model, epoch, val_images, val_labels)
+        validate_fn(model, round, val_dset, device)
 
 
 def fed_avg(

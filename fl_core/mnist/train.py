@@ -25,13 +25,18 @@ def train_prox(model, train_loader, global_state, epochs, device, lr, momentum, 
             optimizer.step()  # Update weights
 
 
-def validate(model, epoch, val_images, val_labels):
+def validate(model, round, val_dset, device):
     """Validation accuracy."""
     model.eval()
     with torch.no_grad():
-        outputs = model(val_images)
+        images, labels = val_dset
+        images, labels = images.to(device), labels.to(device)
+
+        outputs = model(images)
         _, predicted = torch.max(outputs, 1)
-        correct = (predicted == val_labels).sum().item()
-        total = val_labels.size(0)
+
+        correct = (predicted == labels).sum().item()
+        total = labels.size(0)
+        
         accuracy = correct / total
-        print(f"Round {epoch + 1} val. accuracy: {100*accuracy:.1f}%")
+        print(f"Round {round + 1} val. accuracy: {100*accuracy:.1f}%")
