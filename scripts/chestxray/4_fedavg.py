@@ -3,6 +3,7 @@ from torch.utils.data import TensorDataset, random_split
 
 from fl_core.models import densenet121
 from fl_core.fl.train import fed_avg
+from fl_core.chestxray.train import train_prox, validate
 
 
 # Move model to the GPU
@@ -45,6 +46,8 @@ train_dsets = random_split(train_dataset, lengths)
 
 fed_avg(
     model,
+    train_prox,
+    validate,
     train_dsets,
     val_dataset,
     n_rounds=20,
