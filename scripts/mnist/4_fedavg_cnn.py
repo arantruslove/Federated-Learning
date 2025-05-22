@@ -1,0 +1,41 @@
+"""Implementing FedAvg with no class imbalances (CNN)."""
+
+import torch
+from torch.utils.data import TensorDataset, random_split
+from fl_core.models import FedAvgCNN
+from fl_core.train import fed_avg
+
+model = FedAvgCNN()
+
+# Fetching the data
+train_images, train_labels = torch.load("data/processed/mnist/train_data.pt")
+val_images, val_labels = torch.load("data/processed/mnist/test_data.pt")
+
+# Convert to appropriate types
+train_images = train_images.to(dtype=torch.float32)
+train_labels = train_labels.to(dtype=torch.long)
+val_images = val_images.to(dtype=torch.float32)
+val_labels = val_labels.to(dtype=torch.long)
+
+train_dataset = TensorDataset(train_images, train_labels)
+val_dataset = TensorDataset(val_images, val_labels)
+
+# Splitting into multiple datasets
+weights = [600] * 100
+train_dsets = random_split(train_dataset, weights)
+
+# Simulated federated learning
+model = FedAvgCNN()
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+model = model.to(device)
+fed_avg(
+    model,
+    train_dsets,
+    val_dataset,
+    n_rounds=30,
+    local_epochs=5,
+    client_frac=0.1,
+    local_batch_size=10,
+)
+
+torch.save(model, "models/mnist/fedavg_cnn_.pt")

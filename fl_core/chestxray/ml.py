@@ -5,35 +5,6 @@ import torchvision.models as models
 import torch.optim as optim
 from fl_core.chestxray.metrics import compute_aurocs
 
-def densenet121():
-    """
-    Return the densenet121 model that has been adapted for use with the ChestX-ray14
-    datset. Moves the model to the GPU if available.
-
-    The following modifications are made to the original densenet121 model:
-
-    1) Replace the first convolutional layer to work with 1 input channel (greyscale)
-    images rather than 3 input channel (rgb).
-
-    2) Output layer modified to 14 logits rather than 1000.
-    """
-
-    # Get the base DenseNet-121 model
-    model = models.densenet121()
-
-    # Modify the first hidden layer
-    model.features.conv0 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
-
-    # Modify the output layer
-    num_classes = 14
-    model.classifier = nn.Linear(model.classifier.in_features, num_classes)
-
-    # Move model to GPU if available
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Model using device: {device}")
-    model = model.to(device)
-
-    return model
 
 def train(model, train_loader, test_loader, epochs, learning_rate=0.001):
     """Trains a model with Binary Cross-Entropy loss and Adam optimiser."""

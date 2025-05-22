@@ -1,18 +1,50 @@
-import torch
 from copy import deepcopy
+import torch
 
 
-def set_params(state_dict, val):
-    """Return a copy of the input state_dict but with"""
-    state_dict_zero = deepcopy(state_dict)
-    for key in state_dict_zero.keys():
-        params = state_dict_zero[key]
-        for i in range(len(params)):
-            params[i] = val
-    return state_dict_zero
+class FedClient:
+    """Federated learning client."""
+
+    def __init__(self, model, train_loader, train_fn):
+        self.model = deepcopy(model)
+        self.train_loader = train_loader
+        self.train_fn = train_fn
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    def fit(self, state_dict, epochs, lr, momentum, mu):
+        self.model.load_state_dict(deepcopy(state_dict))
+        self.train_fn(
+            self.model,
+            self.train_loader,
+            deepcopy(state_dict),  # Global state,
+            epochs,
+            self.device,
+            lr,
+            momentum,
+            mu,
+        )
+        return deepcopy(self.model.state_dict())
 
 
-def weighted_avg(state_dicts, weights):
+def get_learnable_param_names(model):
+    learnable_names = []
+    for name, param in model.named_parameters():
+        if param.requires_grad:
+            learnable_names.append(name)
+    return learnable_names
+
+
+def set_params(state_dict, learnable_names, val):
+    """
+    Return a copy of the input state_dict but with the learnable parameters set to val.
+    """
+    state_dict_set = deepcopy(state_dict)
+    for param_name in learnable_names:
+        state_dict_set[param_name].fill_(val)
+    return state_dict_set
+
+
+def weighted_avg(state_dicts, learnable_names, weights):
     """Takes a weighted average of state_dicts and returns the parameters."""
 
     if len(state_dicts) != len(weights):
@@ -26,26 +58,18 @@ def weighted_avg(state_dicts, weights):
     weights = weights / sum(weights)
 
     # Creating a base state_dict with the parameters set to zero
-    state_dict_avg = set_params(state_dicts[0], 0.0)
+    state_dict_avg = set_params(state_dicts[0], learnable_names, 0.0)
 
     for state_dict, weight in zip(state_dicts, weights):
-        for key in state_dict.keys():
-            state_dict_avg[key].add_(weight * state_dict[key])
+        for param_name in learnable_names:
+            state_dict_avg[param_name].add_(weight * state_dict[param_name])
 
     return state_dict_avg
 
 
-class FedClient:
-    """Federated learning client."""
-
-    def __init__(self, model, train_loader, train_fn):
-        self.model = deepcopy(model)
-        self.train_loader = train_loader
-        self.train_fn = train_fn
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        self.model.to(self.device)
-
-    def fit(self, state_dict, epochs):
-        self.model.load_state_dict(deepcopy(state_dict))
-        self.train_fn(self.model, self.train_loader, epochs, self.device)
-        return deepcopy(self.model.state_dict())
+def compute_proximal_term(model, global_state, mu):
+    prox = 0.0
+    for name, param in model.named_parameters():
+        global_param = global_state[name].to(param.device)
+        prox += ((param - global_param) ** 2).sum()
+    return (mu / 2) * prox
