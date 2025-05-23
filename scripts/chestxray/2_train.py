@@ -1,6 +1,7 @@
 import torch
 from torch.utils.data import TensorDataset, DataLoader
-from fl_core.chestxray.ml import densenet121, train
+from fl_core.models import densenet121
+from fl_core.chestxray.ml import train
 
 
 # Move model to the GPU

@@ -13,7 +13,7 @@ def train_prox(model, train_loader, global_state, epochs, device, lr, momentum, 
     """
     model.train()
     criterion = nn.BCEWithLogitsLoss()
-    optimizer = optim.SGD(model.parameters(), lr=lr, momentum=momentum)
+    optimizer = optim.Adam(model.parameters(), lr=lr)
 
     for _ in range(epochs):
         for images, labels in train_loader:

@@ -36,7 +36,7 @@ def split_evenly(target, parts):
     return result
 
 
-N_CLIENTS = 10
+N_CLIENTS = 14
 lengths = split_evenly(len(train_dataset), N_CLIENTS)
 train_dsets = random_split(train_dataset, lengths)
 
@@ -52,3 +52,5 @@ fed_avg(
     client_frac=1,
     local_batch_size=256,
 )
+
+torch.save(model.state_dict(), "models/chestxray/fedavg_iid.pt")
