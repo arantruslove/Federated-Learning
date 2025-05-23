@@ -19,7 +19,7 @@ def fed_prox(
     val_dset,
     n_rounds,
     local_epochs,
-    client_frac,
+    n_clients,
     local_batch_size,
     lr=0.001,
     momentum=0,
@@ -42,7 +42,7 @@ def fed_prox(
 
     global_state = deepcopy(model.state_dict())
     for round in range(n_rounds):
-        client_subset = random.sample(clients, int(len(clients) * client_frac))
+        client_subset = random.sample(clients, n_clients)
         # Train on each client
         state_dicts = []
         for client in client_subset:
@@ -66,7 +66,7 @@ def fed_avg(
     val_dset,
     n_rounds,
     local_epochs,
-    client_frac,
+    n_clients,
     local_batch_size,
     lr=0.001,
     momentum=0,
@@ -81,7 +81,7 @@ def fed_avg(
         val_dset,
         n_rounds,
         local_epochs,
-        client_frac,
+        n_clients,
         local_batch_size,
         lr=lr,
         momentum=momentum,

@@ -37,7 +37,7 @@ fed_avg(
     val_dataset,
     n_rounds=90,
     local_epochs=1,
-    client_frac=0.1,
+    n_clients=10,
     local_batch_size=10,
 )
 
