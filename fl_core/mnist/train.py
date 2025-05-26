@@ -52,3 +52,4 @@ def validate(model, round, val_dset, device, wandb=None):
                     "Validation Accuracy": accuracy,
                 }
             )
+    return loss

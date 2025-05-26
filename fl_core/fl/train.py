@@ -42,6 +42,8 @@ def fed_prox(
     # Initialise clients
     clients = [FedClient(model, loader, train_fn) for loader in train_loaders]
 
+    best_state = deepcopy(model.state_dict())
+    best_val_loss = float("inf")
     global_state = deepcopy(model.state_dict())
     for round in range(n_rounds):
         client_subset = random.sample(clients, n_clients)
@@ -57,7 +59,15 @@ def fed_prox(
         model.load_state_dict(global_state)
 
         # Calculate and print validation metrics
-        validate_fn(model, round, val_dset, device, wandb)
+        val_loss = validate_fn(model, round, val_dset, device, wandb)
+
+        # Update best model state if validation loss is lowest
+        if val_loss < best_val_loss:
+            best_state = deepcopy(global_state)
+            best_val_loss = val_loss
+
+    print("Restoring best model weights")
+    model.load_state_dict(best_state)
 
 
 def fed_avg(
