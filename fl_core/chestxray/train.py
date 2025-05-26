@@ -6,7 +6,6 @@ from fl_core.fl.utils import compute_proximal_term
 from fl_core.chestxray.metrics import compute_aurocs
 
 
-
 def train_prox(model, train_loader, global_state, epochs, device, lr, momentum, mu):
     """
     Local FedProx train function with Cross-Entropy loss and SGD optimiser.
@@ -28,11 +27,13 @@ def train_prox(model, train_loader, global_state, epochs, device, lr, momentum, 
             optimizer.step()  # Update weights
 
 
-def validate(model, round, val_dset, device):
+def validate(model, round, val_dset, device, wandb=None):
     """Validation accuracy."""
     model.eval()
 
+    criterion = nn.BCEWithLogitsLoss()
     val_loader = DataLoader(val_dset, batch_size=256, pin_memory=True)
+    tot_loss = 0.0
     with torch.no_grad():
         all_outputs, all_labels = [], []
         for images, labels in val_loader:
@@ -40,13 +41,31 @@ def validate(model, round, val_dset, device):
 
             outputs = model(images)
             outputs = outputs.to("cpu")
-            
+
+            # Calc loss
+            tot_loss += criterion(outputs, labels)
+
             all_outputs.append(outputs)
             all_labels.append(labels)
 
         all_outputs = torch.cat(all_outputs, dim=0)
         all_labels = torch.cat(all_labels, dim=0)
 
+        # Average validation loss
+        val_loss = tot_loss / len(val_loader)
+
         # Calculate AUROC scores
         auc_scores = compute_aurocs(all_labels, all_outputs)
+
+        # Log to wandb
+        if wandb:
+            wandb.log(
+                {
+                    "Validation Loss": val_loss,
+                    "AUROC Scores": auc_scores.tolist(),
+                }
+            )
+
+        # Display AUROC scores
         print(f"Round {round + 1} AUROC Scores: {auc_scores.tolist()}")
+    return val_loss
