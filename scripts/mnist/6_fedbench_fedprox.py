@@ -1,7 +1,9 @@
 import torch
-from torch.utils.data import TensorDataset, Subset, random_split
+from torch.utils.data import TensorDataset
+import wandb
 from fl_core.models import FedBenchCNN
 from fl_core.fl.train import fed_prox
+from fl_core.mnist.train import train_prox, validate
 
 # Fetching the data
 train_images, train_labels = torch.load("data/processed/mnist/train_data.pt")
@@ -33,8 +35,11 @@ niid_subsets = split_by_class(train_dataset, N_CLASSES)
 
 # Train the CNN
 model = FedBenchCNN()
+wandb.init(project="FL MNIST", group="6_fedbench_fedprox")
 fed_prox(
     model,
+    train_prox,
+    validate,
     niid_subsets,
     val_dataset,
     n_rounds=50,
@@ -44,4 +49,5 @@ fed_prox(
     lr=0.01,
     momentum=0.9,
     mu=0.01,
+    wandb=wandb,
 )

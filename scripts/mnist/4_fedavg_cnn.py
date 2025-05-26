@@ -2,6 +2,7 @@
 
 import torch
 from torch.utils.data import TensorDataset, random_split
+import wandb
 from fl_core.models import FedAvgCNN
 from fl_core.mnist.train import train_prox, validate
 from fl_core.fl.train import fed_avg
@@ -29,6 +30,7 @@ train_dsets = random_split(train_dataset, weights)
 model = FedAvgCNN()
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model = model.to(device)
+wandb.init(project="FL MNIST", group="4_fedavg_cnn")
 fed_avg(
     model,
     train_prox,
@@ -39,6 +41,7 @@ fed_avg(
     local_epochs=5,
     n_clients=10,
     local_batch_size=10,
+    wandb=wandb,
 )
 
 torch.save(model, "models/mnist/fedavg_cnn_.pt")

@@ -6,6 +6,7 @@ data/
 logs/
 models/
 venv/
+wandb/
 
 *.sif
 *.egg-info/

@@ -24,7 +24,9 @@ def fed_prox(
     lr=0.001,
     momentum=0,
     mu=1,
+    wandb=None,
 ):
+
     # Device (GPU or CPU)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -55,7 +57,7 @@ def fed_prox(
         model.load_state_dict(global_state)
 
         # Calculate and print validation metrics
-        validate_fn(model, round, val_dset, device)
+        validate_fn(model, round, val_dset, device, wandb)
 
 
 def fed_avg(
@@ -70,6 +72,7 @@ def fed_avg(
     local_batch_size,
     lr=0.001,
     momentum=0,
+    wandb=None,
 ):
     """Train with FedAvg which is a special case of FedProx with mu = 0."""
     MU = 0
@@ -86,4 +89,5 @@ def fed_avg(
         lr=lr,
         momentum=momentum,
         mu=MU,
+        wandb=wandb,
     )

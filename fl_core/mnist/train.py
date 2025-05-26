@@ -25,9 +25,10 @@ def train_prox(model, train_loader, global_state, epochs, device, lr, momentum, 
             optimizer.step()  # Update weights
 
 
-def validate(model, round, val_dset, device):
+def validate(model, round, val_dset, device, wandb=None):
     """Validation accuracy."""
     model.eval()
+    criterion = nn.CrossEntropyLoss()
 
     with torch.no_grad():
         images, labels = val_dset[:]
@@ -39,5 +40,15 @@ def validate(model, round, val_dset, device):
         correct = (predicted == labels).sum().item()
         total = labels.size(0)
 
+        loss = criterion(outputs, labels)
         accuracy = correct / total
         print(f"Round {round + 1} val. accuracy: {100*accuracy:.1f}%")
+
+        # Track metrics
+        if wandb:
+            wandb.log(
+                {
+                    "Validation Loss": loss,
+                    "Validation Accuracy": accuracy,
+                }
+            )
