@@ -26,16 +26,9 @@ def fetch_dataset(out_dir):
     torch.save((test_images, test_labels), f"{out_dir}/test_data.pt")
 
 
-def filter_by_class(dataset, target_class):
-    """Extracts a subset of the dataset where labels match target_class."""
-    indices = [i for i, (_, label) in enumerate(dataset) if label == target_class]
-    return Subset(dataset, indices)
-
-
 def split_by_class(dataset, n_classes):
-    """Splits a dataset into a list of subsets by class."""
-    subsets = []
-    for i in range(n_classes):
-        subset = filter_by_class(dataset, i)
-        subsets.append(subset)
-    return subsets
+    indices_per_class = [[] for _ in range(n_classes)]
+    for j in range(len(dataset)):
+        label = dataset[j][1]
+        indices_per_class[label].append(j)
+    return [Subset(dataset, indices) for indices in indices_per_class]

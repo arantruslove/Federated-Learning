@@ -1,5 +1,6 @@
 from tqdm import tqdm
 import torch
+from torch.utils.data import Subset
 
 
 def patient_id_to_indices(dataset, patient_min, patient_max):
@@ -65,3 +66,27 @@ def preprocess_dataset(dataset, n_train, n_validate, out_dir):
 
     print("Test dataset:")
     save_as_tensor(dataset, *test_indices, test_path)
+
+
+def get_indices(labels, label_index):
+    """Get all the indices that contain a 1 at label_index."""
+    indices = []
+    for i, label in enumerate(labels):
+        if label[label_index] == 1:
+            indices.append(i)
+    return indices
+
+
+def split_by_class(dataset, n_classes):
+    """Splits a dataset into a list of subsets by class."""
+    _, labels = dataset[:]
+    # print(labels.shape)
+    existing_indices = set()
+    subsets = []
+    for i in range(n_classes):
+        indices = set(get_indices(labels, i))
+        new_indices = indices - existing_indices
+        subset = Subset(dataset, list(new_indices))
+        existing_indices.update(new_indices)
+        subsets.append(subset)
+    return subsets
