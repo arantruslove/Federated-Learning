@@ -4,6 +4,7 @@ import torch.optim as optim
 from torch.utils.data import DataLoader
 from fl_core.fl.utils import compute_proximal_term
 from fl_core.chestxray.metrics import compute_aurocs
+from fl_core.chestxray.metrics import fmt_to_dict
 
 
 def train_prox(model, train_loader, global_state, epochs, device, lr, momentum, mu):
@@ -56,16 +57,17 @@ def validate(model, round, val_dset, device, wandb=None):
 
         # Calculate AUROC scores
         auc_scores = compute_aurocs(all_labels, all_outputs)
+        auroc_dict = fmt_to_dict(auc_scores)
 
         # Log to wandb
         if wandb:
             wandb.log(
                 {
                     "Validation Loss": val_loss,
-                    "AUROC Scores": auc_scores.tolist(),
+                    **auroc_dict,
                 }
             )
 
         # Display AUROC scores
-        print(f"Round {round + 1} AUROC Scores: {auc_scores.tolist()}")
+        print(f"Round {round + 1} AUROC Scores: {auroc_dict}")
     return val_loss

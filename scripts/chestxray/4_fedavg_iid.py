@@ -1,5 +1,6 @@
 import torch
 from torch.utils.data import TensorDataset, random_split
+import wandb
 
 from fl_core.models import densenet121
 from fl_core.fl.train import fed_avg
@@ -40,7 +41,7 @@ N_CLIENTS = 14
 lengths = split_evenly(len(train_dataset), N_CLIENTS)
 train_dsets = random_split(train_dataset, lengths)
 
-
+wandb.init(project="FL Chestxray", group="4_fedavg_iid")
 fed_avg(
     model,
     train_prox,
@@ -49,8 +50,9 @@ fed_avg(
     val_dataset,
     n_rounds=20,
     local_epochs=1,
-    client_frac=1,
+    n_clients=10,
     local_batch_size=256,
+    wandb=wandb
 )
 
 torch.save(model.state_dict(), "models/chestxray/fedavg_iid.pt")

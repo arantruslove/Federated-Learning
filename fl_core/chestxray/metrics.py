@@ -37,8 +37,8 @@ def fmt_to_dict(array):
     ]
 
     """
-    KEYS = ["Atelectasis", "Cardiomegaly", "Consolidatioin", "Edema", "Effusion",
+    KEYS = ["Atelectasis", "Cardiomegaly", "Consolidation", "Edema", "Effusion",
             "Emphysema", "Fibrosis", "Hernia", "Infiltration", "Mass", "Nodule",
             "Pleural_Thickening", "Pneumonia", "Pneumothorax"]
-    dictionary = {key: format(value, ".2f") for key, value in zip(KEYS, array)}
+    dictionary = {key: float(value) for key, value in zip(KEYS, array)}
     return dictionary
