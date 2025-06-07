@@ -8,7 +8,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # Loading model
 model = densenet121()
-model.load_state_dict(torch.load("models/chestxray/std_train.pt"))
+model.load_state_dict(torch.load("models/chestxray/fedprox_niid_mu_0_1.pt"))
 
 # Loading data
 images, labels = torch.load("data/processed/chestxray/test.pt")
@@ -33,6 +33,6 @@ with torch.no_grad():
 all_outputs = torch.cat(all_outputs, dim=0)
 all_labels = torch.cat(all_labels, dim=0)
 
-auc_scores = compute_aurocs(all_labels, all_outputs)
+auc_scores = compute_aurocs(all_labels, all_outputs, inc_normal=True)
 
 print(fmt_to_dict(auc_scores))

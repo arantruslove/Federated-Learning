@@ -56,7 +56,7 @@ def validate(model, round, val_dset, device, wandb=None):
         val_loss = tot_loss / len(val_loader)
 
         # Calculate AUROC scores
-        auc_scores = compute_aurocs(all_labels, all_outputs)
+        auc_scores = compute_aurocs(all_labels, all_outputs, inc_normal=True)
         auroc_dict = fmt_to_dict(auc_scores)
 
         # Log to wandb
