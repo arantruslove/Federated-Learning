@@ -28,4 +28,4 @@ test_loader = DataLoader(test_dataset, batch_size=256, shuffle=False)
 epochs = 20
 train(model, train_loader, test_loader, epochs)
 
-torch.save(model.state_dict(), "models/chestxray/std_model_weights.pt")
+torch.save(model.state_dict(), "models/chestxray/std_train.pt")
