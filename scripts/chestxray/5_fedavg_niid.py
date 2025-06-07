@@ -45,4 +45,4 @@ fed_avg(
     wandb=wandb
 )
 
-torch.save(model.state_dict(), "models/chestxray/fedavg_iid.pt")
+torch.save(model.state_dict(), "models/chestxray/fedavg_niid.pt")

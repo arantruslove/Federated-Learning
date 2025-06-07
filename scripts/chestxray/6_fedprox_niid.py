@@ -42,8 +42,8 @@ fed_prox(
     local_epochs=1,
     n_clients=10,
     local_batch_size=256,
-    mu=1,
+    mu=0.1,
     wandb=wandb,
 )
 
-torch.save(model.state_dict(), "models/chestxray/fedavg_iid.pt")
+torch.save(model.state_dict(), "models/chestxray/fedprox_niid_mu_0_1.pt")
