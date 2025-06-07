@@ -1,6 +1,6 @@
 import torch
 from torch.utils.data import TensorDataset, DataLoader
-from fl_core.chestxray.ml import densenet121
+from fl_core.models import densenet121
 from fl_core.chestxray.metrics import compute_aurocs, fmt_to_dict
 
 
@@ -8,7 +8,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # Loading model
 model = densenet121()
-model.load_state_dict(torch.load("models/chestxray/std_model_weights.pt"))
+model.load_state_dict(torch.load("models/chestxray/std_train.pt"))
 
 # Loading data
 images, labels = torch.load("data/processed/chestxray/test.pt")
