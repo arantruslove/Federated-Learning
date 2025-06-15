@@ -30,6 +30,9 @@ def fed_prox(
     # Device (GPU or CPU)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+    # Log untrained validation metrics
+    validate_fn(model, -1, val_dset, device, wandb)
+
     # Get the learnable parameter names
     learnable_names = get_learnable_param_names(model)
 
