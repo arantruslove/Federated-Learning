@@ -15,6 +15,7 @@ def plot_accuracies(
     """
     plt.figure(figsize=(10, 6), dpi=400)
     plt.style.use("seaborn-v0_8-whitegrid")
+    plt.rcParams["font.family"] = "Times New Roman"
 
     x = np.arange(1, len(accuracies[0]) + 1)
 
@@ -55,21 +56,21 @@ def plot_accuracies(
     )
 
     # Axis labels and grid
-    plt.xlabel(xlabel, fontsize=16)
-    plt.ylabel(ylabel, fontsize=16)
+    plt.xlabel(xlabel, fontsize=24)
+    plt.ylabel(ylabel, fontsize=24)
     plt.grid(True, linestyle="--", alpha=0.6)
 
     # Legend styling
-    plt.legend(frameon=True, shadow=True, fontsize=16, bbox_to_anchor=bbox_to_anchor)
+    plt.legend(frameon=True, shadow=True, fontsize=18, bbox_to_anchor=bbox_to_anchor)
 
     # X-axis ticks configuration
     xticks = np.arange(0, len(accuracies[0]) + 1, 5)
     xticks = np.insert(xticks, 0, 1)
-    plt.xticks(xticks, fontsize=14)
+    plt.xticks(xticks, fontsize=20)
     plt.xlim(1, len(accuracies[0]))
 
     # Y-axis configuration
-    plt.yticks(fontsize=14)
+    plt.yticks(fontsize=20)
     plt.ylim(ylim)
 
     plt.tight_layout()
