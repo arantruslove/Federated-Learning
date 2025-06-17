@@ -44,4 +44,4 @@ fed_avg(
     wandb=wandb,
 )
 
-torch.save(model, "models/mnist/fedavg_mlp.pt")
+torch.save(model.state_dict(), "models/mnist/fedavg_mlp.pt")
