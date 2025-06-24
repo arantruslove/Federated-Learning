@@ -12,7 +12,7 @@ from fl_core.chestxray.data import split_by_class
 # Experiment configuration
 EXPERIMENT_CONFIG = {
     "std_train": {
-        "epochs": 20,
+        "epochs": 15,
         "batch_size": 256,
     },
     "iid_fedavg": {
@@ -90,7 +90,7 @@ def main():
         import wandb
 
         wandb.init(
-            project="FL MNIST",
+            project="FL Chestxray",
             group=args.type,
             config={"seed": args.seed},
         )
