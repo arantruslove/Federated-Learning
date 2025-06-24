@@ -24,6 +24,7 @@ def fed_prox(
     lr=0.001,
     momentum=0,
     mu=1,
+    restore_best_weights=False,
     wandb=None,
 ):
 
@@ -69,8 +70,9 @@ def fed_prox(
             best_state = deepcopy(global_state)
             best_val_loss = val_loss
 
-    print("Restoring best model weights")
-    model.load_state_dict(best_state)
+    if restore_best_weights:
+        print("Restoring best model weights")
+        model.load_state_dict(best_state)
 
 
 def fed_avg(
@@ -85,6 +87,7 @@ def fed_avg(
     local_batch_size,
     lr=0.001,
     momentum=0,
+    restore_best_weights=False,
     wandb=None,
 ):
     """Train with FedAvg which is a special case of FedProx with mu = 0."""
@@ -102,5 +105,6 @@ def fed_avg(
         lr=lr,
         momentum=momentum,
         mu=MU,
+        restore_best_weights=restore_best_weights,
         wandb=wandb,
     )
