@@ -20,7 +20,7 @@ EXPERIMENT_CONFIG = {
         "clients_round": 10,
         "clients_total": 14,
         "rounds": 20,
-        "local_epochs": 5,
+        "local_epochs": 1,
         "batch_size": 256,
         "lr": 0.001,
         "momentum": 0.0,
@@ -119,7 +119,7 @@ def main():
         train(model, train_loader, val_loader, config["epochs"])
 
         # Evaulate model performance on test set
-        validate(model, config["rounds"] + 10, test_dataset, device, wandb=wandb)
+        validate(model, -1, test_dataset, device, wandb=wandb)
 
     # Federated learning
     else:
@@ -127,7 +127,6 @@ def main():
         val_dataset = ConcatDataset([val_dataset, test_dataset])
 
         if config["split"] == "iid":
-
             def split_evenly(target, parts):
                 base = target // parts
                 remainder = target % parts
