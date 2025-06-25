@@ -1,3 +1,20 @@
+"""
+Run federated learning or standard training experiments on the ChestX-ray14 dataset.
+
+Args:
+    type (str): Type of experiment to run. One of: std_train, iid_fedavg, niid_fedavg, niid_fedprox.
+    --seed (int, optional): Random seed for reproducibility. Default is 1.
+    --wandb (flag, optional): If set, enables Weights & Biases logging.
+
+Usage:
+    python run_chestxray.py std_train
+    python run_chestxray.py iid_fedavg --seed 1 --wandb
+
+Outputs:
+    Trains and evaluates a model according to the selected experiment configuration.
+    Optionally logs results to Weights & Biases if --wandb is set.
+"""
+
 import argparse
 import torch
 from torch.utils.data import TensorDataset, DataLoader, ConcatDataset, random_split
@@ -52,6 +69,12 @@ EXPERIMENT_CONFIG = {
 
 
 def load_datasets():
+    """
+    Load and preprocess the ChestX-ray14 dataset from disk.
+
+    Returns:
+        tuple: (train_dataset, val_dataset, test_dataset), each a torch.utils.data.TensorDataset.
+    """
     # Load and preprocess dataset
     train_images, train_labels = torch.load("data/processed/chestxray/train.pt")
     val_images, val_labels = torch.load("data/processed/chestxray/validate.pt")
@@ -73,13 +96,29 @@ def load_datasets():
     return train_dataset, val_dataset, test_dataset
 
 
+def split_evenly(target, parts):
+    """
+    Evenly split an integer target into a specified number of parts.
+
+    Args:
+        target (int): The total number to split.
+        parts (int): The number of parts to split into.
+
+    Returns:
+        list: A list of integers representing the sizes of each part.
+    """
+    base = target // parts
+    remainder = target % parts
+    result = [base + 1 if i < remainder else base for i in range(parts)]
+    return result
+
+
 def main():
     # Parse arguments
     parser = argparse.ArgumentParser()
     parser.add_argument("type", choices=EXPERIMENT_CONFIG.keys())
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--wandb", action="store_true")
-    parser.add_argument("--mu", type=float, default=0.1)
     args = parser.parse_args()
 
     set_seed(args.seed)
@@ -127,11 +166,6 @@ def main():
         val_dataset = ConcatDataset([val_dataset, test_dataset])
 
         if config["split"] == "iid":
-            def split_evenly(target, parts):
-                base = target // parts
-                remainder = target % parts
-                result = [base + 1 if i < remainder else base for i in range(parts)]
-                return result
 
             weights = split_evenly(len(train_dataset), config["clients_total"])
             train_dsets = random_split(train_dataset, weights)

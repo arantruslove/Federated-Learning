@@ -1,3 +1,20 @@
+"""
+Run federated learning experiments on the MNIST dataset.
+
+Args:
+    type (str): Type of experiment to run. One of: fedavg_mlp, fedavg_cnn, fedbench_iid, fedbench_fedavg, fedbench_fedprox.
+    --seed (int, optional): Random seed for reproducibility. Default is 1.
+    --wandb (flag, optional): If set, enables Weights & Biases logging.
+
+Usage:
+    python run_mnist.py fedavg_mlp
+    python run_mnist.py fedbench_fedprox --seed 1 --wandb
+
+Outputs:
+    Trains and evaluates a model according to the selected experiment configuration.
+    Optionally logs results to Weights & Biases if --wandb is set.
+"""
+
 import argparse
 import torch
 from torch.utils.data import TensorDataset, random_split

@@ -1,3 +1,10 @@
+"""
+Script for preprocessing the ChestX-ray14 dataset for federated learning experiments.
+
+This script loads the ChestX-ray14 dataset using torchxrayvision, splits it into training and validation sets,
+and saves the processed data to disk.
+"""
+
 import torchxrayvision as xrv
 from fl_core.chestxray.data import preprocess_dataset
 
