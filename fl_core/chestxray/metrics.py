@@ -1,3 +1,5 @@
+"""Metrics for evaluating ChestX-ray14 classification models."""
+
 import torch
 from sklearn.metrics import roc_auc_score
 

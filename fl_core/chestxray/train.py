@@ -1,17 +1,6 @@
 """
-train.py
-
-This module provides training and validation utilities for federated learning experiments
-on the ChestX-ray14 dataset. It includes a local FedProx training function and a validation
-function that computes AUROC metrics and logs results.
-
-Functions:
-    - train_prox: Local FedProx training with proximal regularization.
-    - validate: Model validation with AUROC computation and optional logging.
-
-Typical usage example:
-    train_prox(model, train_loader, global_state, epochs, device, lr, momentum, mu)
-    val_loss = validate(model, round, val_dset, device, wandb)
+Local (client) training and validation functions for federated learning experiments on
+the ChestX-ray14 dataset.
 """
 
 import torch

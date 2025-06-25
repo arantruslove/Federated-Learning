@@ -1,17 +1,6 @@
 """
-Federated Learning Utility Functions and Classes.
-
-This module provides utility classes and functions for federated learning,
-including client abstraction, parameter aggregation, and proximal term computation.
-
-Classes:
-    FedClient: Federated learning client abstraction.
-
-Functions:
-    get_learnable_param_names: Get names of learnable parameters in a model.
-    set_params: Set specified parameters in a state_dict to a given value.
-    weighted_avg: Compute weighted average of model state_dicts.
-    compute_proximal_term: Compute the FedProx proximal term.
+Utility classes and functions for federated learning, including client abstraction,
+parameter aggregation, and proximal term computation.
 """
 
 from copy import deepcopy

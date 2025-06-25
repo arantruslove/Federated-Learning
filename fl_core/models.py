@@ -1,13 +1,8 @@
 """
 Model architectures for Federated Learning experiments.
 
-This module provides neural network models used in federated learning experiments,
-including adaptations of DenseNet-121 for ChestX-ray14 and simple MLP/CNNs for MNIST.
-
-Functions:
-    densenet121: Returns a DenseNet-121 model adapted for single-channel input and 14 output classes.
-
-Classes:
+Models:
+    densenet121: DenseNet-121 model adapted for ChestX-ray14 dataset.
     FedAvgMLP: Simple MLP for MNIST (as in FedAvg paper).
     FedAvgCNN: Simple CNN for MNIST (as in FedAvg paper).
     FedBenchCNN: Simple CNN for benchmarking federated learning.

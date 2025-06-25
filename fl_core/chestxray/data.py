@@ -1,21 +1,4 @@
-"""
-data.py
-
-This module provides utility functions for preprocessing and splitting the ChestX-ray14 dataset
-for federated learning experiments. It includes functions to map patient IDs to dataset indices,
-save subsets of the dataset as PyTorch tensors, split the dataset into training, validation, and
-test sets, and create class-specific subsets for federated learning clients.
-
-Functions:
-    - patient_id_to_indices: Map patient ID ranges to dataset indices.
-    - save_as_tensor: Save a dataset subset as tensors to disk.
-    - preprocess_dataset: Split dataset by patient and save splits as tensors.
-    - get_indices: Get indices of samples with a positive label for a class.
-    - split_by_class: Create class-specific dataset subsets.
-
-Typical usage example:
-    preprocess_dataset(dataset, n_train=8000, n_validate=1000, out_dir="./output")
-"""
+"""Utility functions for preprocessing and splitting the ChestX-ray14 dataset."""
 
 from tqdm import tqdm
 import torch

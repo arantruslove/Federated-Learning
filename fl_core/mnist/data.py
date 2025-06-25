@@ -1,17 +1,4 @@
-"""
-data.py
-
-This module provides utility functions for downloading, saving, and splitting the MNIST dataset.
-It includes functions to fetch the dataset from Hugging Face and split it into class-specific subsets.
-
-Functions:
-    - fetch_dataset: Download and save the MNIST dataset as PyTorch tensors.
-    - split_by_class: Split a dataset into subsets by class.
-
-Typical usage example:
-    fetch_dataset("./mnist_data")
-    class_subsets = split_by_class(dataset, 10)
-"""
+"""Utility functions for downloading, saving, and splitting the MNIST dataset."""
 
 import os
 import torch

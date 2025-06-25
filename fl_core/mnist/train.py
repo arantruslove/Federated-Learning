@@ -1,17 +1,6 @@
 """
-train.py
-
-This module provides training and validation utilities for federated learning experiments
-on the MNIST dataset. It includes a local FedProx training function and a validation
-function that computes accuracy and logs results.
-
-Functions:
-    - train_prox: Local FedProx training with proximal regularization.
-    - validate: Model validation with accuracy computation and optional logging.
-
-Typical usage example:
-    train_prox(model, train_loader, global_state, epochs, device, lr, momentum, mu)
-    val_loss = validate(model, round, val_dset, device, wandb)
+Local (client) training and validation functions for federated learning experiments on
+the MNIST dataset.
 """
 
 import torch
@@ -22,7 +11,7 @@ from fl_core.fl.utils import compute_proximal_term
 
 def train_prox(model, train_loader, global_state, epochs, device, lr, momentum, mu):
     """
-    Trains a model locally using the FedProx algorithm with Cross-Entropy loss and SGD optimizer.
+    Train a model locally using the FedProx algorithm with Cross-Entropy loss and SGD optimizer.
 
     Args:
         model (torch.nn.Module): The local model to train.
@@ -56,7 +45,7 @@ def train_prox(model, train_loader, global_state, epochs, device, lr, momentum, 
 
 def validate(model, round, val_dset, device, wandb=None):
     """
-    Evaluates the model on a validation dataset and logs accuracy and loss.
+    Evaluate the model on a validation dataset and logs accuracy and loss.
 
     Args:
         model (torch.nn.Module): The model to evaluate.
