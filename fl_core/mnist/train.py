@@ -1,3 +1,19 @@
+"""
+train.py
+
+This module provides training and validation utilities for federated learning experiments
+on the MNIST dataset. It includes a local FedProx training function and a validation
+function that computes accuracy and logs results.
+
+Functions:
+    - train_prox: Local FedProx training with proximal regularization.
+    - validate: Model validation with accuracy computation and optional logging.
+
+Typical usage example:
+    train_prox(model, train_loader, global_state, epochs, device, lr, momentum, mu)
+    val_loss = validate(model, round, val_dset, device, wandb)
+"""
+
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -6,7 +22,20 @@ from fl_core.fl.utils import compute_proximal_term
 
 def train_prox(model, train_loader, global_state, epochs, device, lr, momentum, mu):
     """
-    Local FedProx train function with Cross-Entropy loss and SGD optimiser.
+    Trains a model locally using the FedProx algorithm with Cross-Entropy loss and SGD optimizer.
+
+    Args:
+        model (torch.nn.Module): The local model to train.
+        train_loader (torch.utils.data.DataLoader): DataLoader for the local training data.
+        global_state (torch.nn.Module): The global model state for FedProx regularization.
+        epochs (int): Number of local training epochs.
+        device (torch.device): Device to run training on.
+        lr (float): Learning rate for the optimizer.
+        momentum (float): Momentum parameter for SGD.
+        mu (float): FedProx proximal term coefficient.
+
+    Returns:
+        None
     """
     model.train()
     criterion = nn.CrossEntropyLoss()
@@ -26,7 +55,19 @@ def train_prox(model, train_loader, global_state, epochs, device, lr, momentum, 
 
 
 def validate(model, round, val_dset, device, wandb=None):
-    """Validation accuracy."""
+    """
+    Evaluates the model on a validation dataset and logs accuracy and loss.
+
+    Args:
+        model (torch.nn.Module): The model to evaluate.
+        round (int): Current federated learning round (for logging).
+        val_dset (torch.utils.data.Dataset): Validation dataset.
+        device (torch.device): Device to run evaluation on.
+        wandb (wandb.Run, optional): Weights & Biases run object for logging. Defaults to None.
+
+    Returns:
+        torch.Tensor: Validation loss.
+    """
     model.eval()
     criterion = nn.CrossEntropyLoss()
 

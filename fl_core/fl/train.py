@@ -1,3 +1,14 @@
+"""
+Federated Learning Training Functions.
+
+This module provides implementations for federated learning algorithms such as FedProx and FedAvg.
+It supports distributed training across multiple clients, aggregation of model weights, and validation.
+
+Functions:
+    fed_prox: Federated Proximal algorithm for robust federated optimization.
+    fed_avg: Federated Averaging algorithm (special case of FedProx with mu=0).
+"""
+
 import random
 from copy import deepcopy
 import torch
@@ -10,7 +21,6 @@ from fl_core.fl.utils import (
 )
 
 
-# Federated learning training functions
 def fed_prox(
     model,
     train_fn,
@@ -27,7 +37,27 @@ def fed_prox(
     restore_best_weights=False,
     wandb=None,
 ):
+    """Federated Proximal (FedProx) training loop.
 
+    Args:
+        model (torch.nn.Module): The global model to be trained.
+        train_fn (callable): Function to train the model on a client.
+        validate_fn (callable): Function to validate the model.
+        train_dsets (list): List of training datasets, one per client.
+        val_dset (Dataset): Validation dataset.
+        n_rounds (int): Number of federated rounds.
+        local_epochs (int): Number of local epochs per client.
+        n_clients (int): Number of clients to sample per round.
+        local_batch_size (int): Batch size for local training.
+        lr (float, optional): Learning rate. Defaults to 0.001.
+        momentum (float, optional): Momentum for optimizer. Defaults to 0.
+        mu (float, optional): Proximal term coefficient. Defaults to 1.
+        restore_best_weights (bool, optional): Whether to restore best model weights. Defaults to False.
+        wandb (object, optional): Weights & Biases logger. Defaults to None.
+
+    Returns:
+        None
+    """
     # Device (GPU or CPU)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -90,7 +120,28 @@ def fed_avg(
     restore_best_weights=False,
     wandb=None,
 ):
-    """Train with FedAvg which is a special case of FedProx with mu = 0."""
+    """Federated Averaging (FedAvg) training loop.
+
+    FedAvg is a special case of FedProx with mu=0.
+
+    Args:
+        model (torch.nn.Module): The global model to be trained.
+        train_fn (callable): Function to train the model on a client.
+        validate_fn (callable): Function to validate the model.
+        train_dsets (list): List of training datasets, one per client.
+        val_dset (Dataset): Validation dataset.
+        n_rounds (int): Number of federated rounds.
+        local_epochs (int): Number of local epochs per client.
+        n_clients (int): Number of clients to sample per round.
+        local_batch_size (int): Batch size for local training.
+        lr (float, optional): Learning rate. Defaults to 0.001.
+        momentum (float, optional): Momentum for optimizer. Defaults to 0.
+        restore_best_weights (bool, optional): Whether to restore best model weights. Defaults to False.
+        wandb (object, optional): Weights & Biases logger. Defaults to None.
+
+    Returns:
+        None
+    """
     MU = 0
     return fed_prox(
         model,

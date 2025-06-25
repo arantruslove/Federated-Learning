@@ -6,12 +6,18 @@ def plot_accuracies(
     accuracies, legends, xlabel, ylabel, bbox_to_anchor=None, ylim=None
 ):
     """
-    Plots validation accuracy vs communication rounds for federated learning scenarios.
+    Plot validation accuracy vs communication rounds for federated learning scenarios.
 
     Args:
-        acc_fedavg_iid (list): Accuracy values for FedAvg IID
-        acc_fedavg_niid (list): Accuracy values for FedAvg Non-IID
-        acc_fedprox_niid (list): Accuracy values for FedProx Non-IID
+        accuracies (list of list of float): Each sublist contains accuracy values for a method.
+        legends (list of str): Labels for each accuracy curve.
+        xlabel (str): Label for the x-axis.
+        ylabel (str): Label for the y-axis.
+        bbox_to_anchor (tuple, optional): Anchor point for the legend box. Defaults to None.
+        ylim (tuple, optional): y-axis limits (min, max). Defaults to None.
+
+    Returns:
+        None
     """
     plt.figure(figsize=(10, 6), dpi=400)
     plt.style.use("seaborn-v0_8-whitegrid")

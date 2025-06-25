@@ -5,6 +5,18 @@ import torch
 
 
 def set_seed(seed: int):
+    """
+    Set random seeds and configure deterministic behavior for reproducibility.
+
+    This function sets seeds for Python, NumPy, and PyTorch (CPU and CUDA),
+    and configures PyTorch/CuDNN for deterministic computation.
+
+    Args:
+        seed (int): The random seed to use.
+
+    Returns:
+        None
+    """
     os.environ["PYTHONHASHSEED"] = str(seed)
     os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
 
