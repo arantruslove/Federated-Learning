@@ -1,4 +1,4 @@
-Round,Validation Accuracy,Validation Loss
+Round,Test Accuracy,Test Loss
 0,0.05,2.7605600357055664
 1,0.1145,3.2199788093566895
 2,0.1998,2.610128879547119
