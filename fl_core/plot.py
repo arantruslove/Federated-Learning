@@ -2,9 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-def plot_accuracies(
-    accuracies, legends, xlabel, ylabel, bbox_to_anchor=None, ylim=None
-):
+def plot_scenarios(accuracies, legends, xlabel, ylabel, bbox_to_anchor=None, ylim=None):
     """
     Plot validation accuracy vs communication rounds for federated learning scenarios.
 
@@ -23,7 +21,7 @@ def plot_accuracies(
     plt.style.use("seaborn-v0_8-whitegrid")
     plt.rcParams["font.family"] = "Times New Roman"
 
-    x = np.arange(1, len(accuracies[0]) + 1)
+    x = np.arange(len(accuracies[0]))
 
     # Plot IID data with solid line and circle markers
     plt.plot(
@@ -70,10 +68,8 @@ def plot_accuracies(
     plt.legend(frameon=True, shadow=True, fontsize=18, bbox_to_anchor=bbox_to_anchor)
 
     # X-axis ticks configuration
-    xticks = np.arange(0, len(accuracies[0]) + 1, 5)
-    xticks = np.insert(xticks, 0, 1)
-    plt.xticks(xticks, fontsize=20)
-    plt.xlim(1, len(accuracies[0]))
+    plt.xticks(fontsize=20)  # Set x-ticks to match the new x values
+    plt.xlim(left=0)  # Ensure x-axis starts at 0
 
     # Y-axis configuration
     plt.yticks(fontsize=20)
