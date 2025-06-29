@@ -68,7 +68,8 @@ def plot_scenarios(accuracies, legends, xlabel, ylabel, bbox_to_anchor=None, yli
     plt.legend(frameon=True, shadow=True, fontsize=18, bbox_to_anchor=bbox_to_anchor)
 
     # X-axis ticks configuration
-    plt.xticks(fontsize=20)  # Set x-ticks to match the new x values
+    xticks = np.arange(0, len(x), 5)
+    plt.xticks(xticks, fontsize=20)  # Set x-ticks to match the new x values
     plt.xlim(left=0)  # Ensure x-axis starts at 0
 
     # Y-axis configuration
