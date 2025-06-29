@@ -111,18 +111,18 @@ def get_indices(labels, label_index):
     return indices
 
 
-def split_by_class(dataset, n_classes):
+def split_by_class(dataset):
     """
-    Split the dataset into subsets, one for each class, containing samples with a positive label for that class.
+    Split the dataset into non-overlapping subsets, one for each class, containing samples with a positive label for that class.
 
     Args:
         dataset: The dataset object supporting slicing and returning (images, labels).
-        n_classes (int): Number of classes.
 
     Returns:
-        list: List of torch.utils.data.Subset, one per class.
+        list: List of torch.utils.data.Subset, one per class, plus one for unassigned samples.
     """
     _, labels = dataset[:]
+    n_classes = len(labels[0])
     existing_indices = set()
     subsets = []
     for i in range(n_classes):
@@ -131,4 +131,11 @@ def split_by_class(dataset, n_classes):
         subset = Subset(dataset, list(new_indices))
         existing_indices.update(new_indices)
         subsets.append(subset)
+
+    # Allocate the remaining samples
+    all_indices = set([idx for idx in range(len(labels))])
+    remaining_indices = all_indices - existing_indices
+    subset = Subset(dataset, remaining_indices)
+    subsets.append(subset)
+
     return subsets
