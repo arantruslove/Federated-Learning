@@ -135,7 +135,7 @@ def split_by_class(dataset):
     # Allocate the remaining samples
     all_indices = set([idx for idx in range(len(labels))])
     remaining_indices = all_indices - existing_indices
-    subset = Subset(dataset, remaining_indices)
+    subset = Subset(dataset, list(remaining_indices))
     subsets.append(subset)
 
     return subsets
