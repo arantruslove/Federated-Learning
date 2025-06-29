@@ -35,7 +35,7 @@ EXPERIMENT_CONFIG = {
     "iid_fedavg": {
         "split": "iid",
         "clients_round": 10,
-        "clients_total": 14,
+        "clients_total": 15,
         "rounds": 20,
         "local_epochs": 1,
         "batch_size": 256,
@@ -46,7 +46,7 @@ EXPERIMENT_CONFIG = {
     "niid_fedavg": {
         "split": "non_iid",
         "clients_round": 10,
-        "clients_total": 14,
+        "clients_total": 15,
         "rounds": 20,
         "local_epochs": 1,
         "batch_size": 256,
@@ -57,13 +57,13 @@ EXPERIMENT_CONFIG = {
     "niid_fedprox": {
         "split": "non_iid",
         "clients_round": 10,
-        "clients_total": 14,
+        "clients_total": 15,
         "rounds": 20,
         "local_epochs": 1,
         "batch_size": 256,
         "lr": 0.001,
         "momentum": 0.0,
-        "mu": 0.1,
+        "mu": 0.01,
     },
 }
 
@@ -170,7 +170,7 @@ def main():
             weights = split_evenly(len(train_dataset), config["clients_total"])
             train_dsets = random_split(train_dataset, weights)
         else:
-            train_dsets = split_by_class(train_dataset, config["clients_total"])
+            train_dsets = split_by_class(train_dataset)
 
         fed_prox(
             model,
