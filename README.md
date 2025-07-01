@@ -64,7 +64,7 @@ docker build -t fl .
 2. Start a container from the image:
 
 ```
-docker run -p 8888:8888 -v ${PWD}:/fl fl
+docker run -d -v ${PWD}:/fl fl
 ```
 
 3. Start a bash shell in the container:
