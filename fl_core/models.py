@@ -49,19 +49,13 @@ def densenet121():
 
 
 class FedAvgMLP(nn.Module):
-    """Simple MLP for training on the MNIST dataset (FedAvg paper).
+    """Simple MLP for training on the MNIST dataset (FedAvg paper)."""
 
-    Args:
-        input_size (int, optional): Size of input layer. Defaults to 784.
-        hidden_size (int, optional): Size of hidden layers. Defaults to 200.
-        output_size (int, optional): Size of output layer. Defaults to 10.
-    """
-
-    def __init__(self, input_size=784, hidden_size=200, output_size=10):
+    def __init__(self):
         super().__init__()
-        self.fc1 = nn.Linear(input_size, hidden_size)
-        self.fc2 = nn.Linear(hidden_size, hidden_size)
-        self.fc3 = nn.Linear(hidden_size, output_size)
+        self.fc1 = nn.Linear(784, 200)
+        self.fc2 = nn.Linear(200, 200)
+        self.fc3 = nn.Linear(200, 10)
 
     def forward(self, x):
         """
@@ -90,59 +84,45 @@ class FedAvgCNN(nn.Module):
         Initialize the FedAvgCNN model.
         """
         super().__init__()
-        self.conv1 = nn.Conv2d(
-            in_channels=1, out_channels=32, kernel_size=5, stride=1, padding=2
-        )
-        self.pool1 = nn.MaxPool2d(kernel_size=2, stride=2, padding=0)
-        self.conv2 = nn.Conv2d(
-            in_channels=32, out_channels=64, kernel_size=5, stride=1, padding=2
-        )
-        self.pool2 = nn.MaxPool2d(kernel_size=2, stride=2, padding=0)
+        self.conv1 = nn.Conv2d(1, 32, 5, stride=1, padding=2)
+        self.pool1 = nn.MaxPool2d(2, 2)
+        self.conv2 = nn.Conv2d(32, 64, 5, stride=1, padding=2)
+        self.pool2 = nn.MaxPool2d(2, 2)
         self.fc1 = nn.Linear(7 * 7 * 64, 512)
         self.fc2 = nn.Linear(512, 10)
 
-    def forward(self, inputs):
+    def forward(self, x):
         """
         Forward pass of the CNN.
 
         Args:
-            inputs (torch.Tensor): Input tensor of shape (batch_size, 28, 28).
+            x (torch.Tensor): Input tensor of shape (batch_size, 1, 28, 28).
 
         Returns:
             torch.Tensor: Output logits of shape (batch_size, 10).
         """
-        tensor = inputs.view(-1, 1, 28, 28)
-        tensor = F.relu(self.conv1(tensor))
-        tensor = self.pool1(tensor)
-        tensor = F.relu(self.conv2(tensor))
-        tensor = self.pool2(tensor)
-        tensor = tensor.view(-1, 7 * 7 * 64)
-        tensor = F.relu(self.fc1(tensor))
-        tensor = self.fc2(tensor)
-        return tensor
+        x = x.view(-1, 1, 28, 28)
+        x = F.relu(self.conv1(x))
+        x = self.pool1(x)
+        x = F.relu(self.conv2(x))
+        x = self.pool2(x)
+        x = x.view(-1, 7 * 7 * 64)
+        x = F.relu(self.fc1(x))
+        x = self.fc2(x)
+        return x
 
 
 class FedBenchCNN(nn.Module):
-    """Simple CNN for benchmarking federated learning.
-
-    This network consists of two convolutional layers followed by three fully connected layers.
-    Designed for small image datasets (e.g., MNIST).
-
-    Args:
-        None
-    """
+    """Simple CNN for training on MNIST dataset (FedBench paper)."""
 
     def __init__(self):
         """
         Initialize the FedBenchCNN model.
         """
-        super(FedBenchCNN, self).__init__()
-        self.conv1 = nn.Conv2d(1, 6, 5)
+        super().__init__()
+        self.conv1 = nn.Conv2d(1, 6, 5, stride=1, padding=0)
         self.pool = nn.MaxPool2d(2, 2)
-        self.conv2 = nn.Conv2d(6, 16, 5)
-
-        # for now, we hard coded this network
-        # i.e. we fix the number of hidden layers i.e. 2 layers
+        self.conv2 = nn.Conv2d(6, 16, 5, stride=1, padding=0)
         self.fc1 = nn.Linear(16 * 4 * 4, 120)
         self.fc2 = nn.Linear(120, 84)
         self.fc3 = nn.Linear(84, 10)
@@ -157,10 +137,10 @@ class FedBenchCNN(nn.Module):
         Returns:
             torch.Tensor: Output logits of shape (batch_size, 10).
         """
+        x = x.view(-1, 1, 28, 28)
         x = self.pool(F.relu(self.conv1(x)))
         x = self.pool(F.relu(self.conv2(x)))
         x = x.view(-1, 16 * 4 * 4)
-
         x = F.relu(self.fc1(x))
         x = F.relu(self.fc2(x))
         x = self.fc3(x)

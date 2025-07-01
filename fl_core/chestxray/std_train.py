@@ -1,3 +1,5 @@
+"""Standard (non-federated) training function."""
+
 import copy
 import torch
 import torch.nn as nn
