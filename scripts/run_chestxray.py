@@ -76,9 +76,9 @@ def load_datasets():
         tuple: (train_dataset, val_dataset, test_dataset), each a torch.utils.data.TensorDataset.
     """
     # Load and preprocess dataset
-    train_images, train_labels = torch.load("data/processed/chestxray/train.pt")
-    val_images, val_labels = torch.load("data/processed/chestxray/validate.pt")
-    test_images, test_labels = torch.load("data/processed/chestxray/test.pt")
+    train_images, train_labels = torch.load("data/chestxray/train.pt")
+    val_images, val_labels = torch.load("data/chestxray/validate.pt")
+    test_images, test_labels = torch.load("data/chestxray/test.pt")
 
     # Convert dataset to tensors
     train_images = train_images.to(dtype=torch.float32)
