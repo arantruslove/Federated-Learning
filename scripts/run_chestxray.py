@@ -20,7 +20,7 @@ import torch
 from torch.utils.data import TensorDataset, DataLoader, ConcatDataset, random_split
 from fl_core.models import densenet121
 from fl_core.utils import set_seed
-from fl_core.chestxray.ml import train
+from fl_core.chestxray.std_train import train
 from fl_core.fl.train import fed_prox
 from fl_core.chestxray.train import train_prox, validate
 from fl_core.chestxray.data import split_by_class
