@@ -83,7 +83,7 @@ This section outlines how to run the containers after installation.
 python scripts/mnist_fetch_data.py
 ```
 
-- To preprocess the ChestX-ray14 dataset, first make sure the raw images are contained in `data/chestxray/images` and tar files are extracted, then run:
+- To preprocess the ChestX-ray14 dataset, first make sure the raw images are contained in `data/chestxray_images` and tar files are extracted, then run:
 
 ```
 python chestxray_preprocess.py
@@ -122,3 +122,10 @@ python scripts/run_chestxray.py <experiment_type> --seed=<int>
 This project is licensed under the [MIT License](https://opensource.org/license/mit/).
 
 ## Autogeneration Tools Declaration
+
+Generative AI was used to assist in the development of this project in the following ways:
+
+1. Generation of all Google-style docstrings.
+2. Writing the `plot_scenarios` function in `fl_core/plot.py`.
+3. Writing the `set_seed` function in `fl_core/utils.py`.
+4. Refactoring `run_mnist.py` for readability which was then used as a template to create `run_chestxray.py`.
