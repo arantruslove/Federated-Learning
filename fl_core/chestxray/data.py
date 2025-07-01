@@ -1,5 +1,6 @@
 """Utility functions for preprocessing and splitting the ChestX-ray14 dataset."""
 
+import os
 from tqdm import tqdm
 import torch
 from torch.utils.data import Subset
@@ -81,6 +82,9 @@ def preprocess_dataset(dataset, n_train, n_validate, out_dir):
     train_path = f"{out_dir}/train.pt"
     validate_path = f"{out_dir}/validate.pt"
     test_path = f"{out_dir}/test.pt"
+
+    # Create the output directory
+    os.makedirs(out_dir, exist_ok=True)
 
     # Performing the preprocessing
     print("Train dataset:")
