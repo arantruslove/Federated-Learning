@@ -15,12 +15,9 @@ def fetch_dataset(out_dir):
 
     Returns:
         None
-
-    Raises:
-        FileExistsError: If the output directory already exists.
     """
     # Make the directory or throw an error if it already exists
-    os.makedirs(out_dir)
+    os.makedirs(out_dir, exist_ok=True)
 
     # Load data from Hugging Face
     HF_PATH = "ylecun/mnist"
@@ -35,8 +32,8 @@ def fetch_dataset(out_dir):
     test_labels = dataset["test"]["label"]
 
     # Save data to a directory
-    torch.save((train_images, train_labels), f"{out_dir}/train_data.pt")
-    torch.save((test_images, test_labels), f"{out_dir}/test_data.pt")
+    torch.save((train_images, train_labels), f"{out_dir}/train.pt")
+    torch.save((test_images, test_labels), f"{out_dir}/test.pt")
 
 
 def split_by_class(dataset, n_classes):

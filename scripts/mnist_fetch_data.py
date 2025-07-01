@@ -2,4 +2,6 @@
 
 from fl_core.mnist.data import fetch_dataset
 
-fetch_dataset("data/processed/mnist")
+OUT_DIR = "data/mnist"
+
+fetch_dataset(OUT_DIR)

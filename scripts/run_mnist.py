@@ -109,8 +109,8 @@ def main():
         wandb = None
 
     # Load and prepare data
-    train_data = torch.load("data/processed/mnist/train_data.pt")
-    test_data = torch.load("data/processed/mnist/test_data.pt")
+    train_data = torch.load("data/mnist/train.pt")
+    test_data = torch.load("data/mnist/test.pt")
 
     train_dataset = TensorDataset(
         train_data[0].to(dtype=torch.float32), train_data[1].to(dtype=torch.long)
